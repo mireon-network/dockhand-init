@@ -6,7 +6,7 @@ INSTALL_DIR="/opt/dockhand"
 COMPOSE_FILE="${INSTALL_DIR}/docker-compose.yml"
 
 if [[ "$(id -u)" -ne 0 ]]; then
-    echo "Запустите от root: sudo $0" >&2
+    echo "Запустите от root: curl -fsSL …/install-dockhand.sh | sudo bash" >&2
     exit 1
 fi
 
@@ -77,4 +77,8 @@ echo
 echo "Создано: ${COMPOSE_FILE}"
 echo "  AGENT_NAME: ${AGENT_NAME}"
 echo
-echo "Запуск: cd ${INSTALL_DIR} && docker compose up -d"
+echo "Запуск контейнера…"
+cd "$INSTALL_DIR"
+docker compose up -d
+echo
+echo "Готово. Проверка: docker compose -f ${COMPOSE_FILE} ps"

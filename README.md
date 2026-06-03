@@ -10,19 +10,13 @@
 
 ## Быстрый запуск
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/mireon-network/dockhand-init/main/install-dockhand.sh -o install-dockhand.sh
-chmod +x install-dockhand.sh
-sudo ./install-dockhand.sh
-```
-
-Скрипт запросит **TOKEN** и **AGENT_NAME**, создаст `/opt/dockhand/docker-compose.yml` и подскажет команду запуска.
-
-Запуск контейнера:
+Одна команда — установка, настройка и запуск агента:
 
 ```bash
-cd /opt/dockhand && docker compose up -d
+curl -fsSL https://raw.githubusercontent.com/mireon-network/dockhand-init/main/install-dockhand.sh | sudo bash
 ```
+
+Скрипт запросит **TOKEN** и **AGENT_NAME**, создаст `/opt/dockhand/docker-compose.yml` и поднимет контейнер `hawser`.
 
 Проверка:
 
@@ -55,7 +49,7 @@ docker logs hawser
 ## Обновление / переустановка
 
 ```bash
-sudo ./install-dockhand.sh   # при необходимости — перезапись compose
+curl -fsSL https://raw.githubusercontent.com/mireon-network/dockhand-init/main/install-dockhand.sh | sudo bash
 cd /opt/dockhand && docker compose pull && docker compose up -d
 ```
 
