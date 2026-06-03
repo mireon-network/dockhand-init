@@ -16,7 +16,14 @@
 curl -fsSL https://raw.githubusercontent.com/mireon-network/dockhand-init/main/install-dockhand.sh | sudo bash
 ```
 
-Скрипт запросит **TOKEN** и **AGENT_NAME**, создаст `/opt/dockhand/docker-compose.yml` и поднимет контейнер `hawser`.
+Скрипт запросит **TOKEN** и **AGENT_NAME** с терминала, создаст `/opt/dockhand/docker-compose.yml` и поднимет контейнер `hawser`.
+
+Без интерактива (CI, нет TTY):
+
+```bash
+TOKEN='ваш-ключ' AGENT_NAME='имя-ноды' \
+  curl -fsSL https://raw.githubusercontent.com/mireon-network/dockhand-init/main/install-dockhand.sh | sudo -E bash
+```
 
 Проверка:
 

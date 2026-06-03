@@ -5,13 +5,23 @@ set -euo pipefail
 INSTALL_DIR="/opt/dockhand"
 COMPOSE_FILE="${INSTALL_DIR}/docker-compose.yml"
 
+# При curl … | bash stdin — это скрипт, не терминал; ввод с /dev/tty
+read_tty() {
+    if [[ ! -r /dev/tty ]]; then
+        echo "Ошибка: нет интерактивного TTY. Задайте TOKEN и AGENT_NAME в окружении:" >&2
+        echo "  TOKEN=… AGENT_NAME=… curl -fsSL …/install-dockhand.sh | sudo -E bash" >&2
+        exit 1
+    fi
+    read "$@" </dev/tty
+}
+
 if [[ "$(id -u)" -ne 0 ]]; then
     echo "Запустите от root: curl -fsSL …/install-dockhand.sh | sudo bash" >&2
     exit 1
 fi
 
 if [[ -f "$COMPOSE_FILE" ]]; then
-    read -r -p "Файл ${COMPOSE_FILE} уже есть. Перезаписать? [y/N]: " overwrite
+    read_tty -r -p "Файл ${COMPOSE_FILE} уже есть. Перезаписать? [y/N]: " overwrite
     if [[ ! "${overwrite,,}" =~ ^y(es)?$ ]]; then
         echo "Отменено."
         exit 0
@@ -21,9 +31,13 @@ fi
 echo "=== Установка Dockhand (hawser) ==="
 echo
 
-read -r -s -p "Ключ (TOKEN): " TOKEN
-echo
-read -r -p "Название ноды (AGENT_NAME): " AGENT_NAME
+if [[ -z "${TOKEN:-}" ]]; then
+    read_tty -r -s -p "Ключ (TOKEN): " TOKEN
+    echo
+fi
+if [[ -z "${AGENT_NAME:-}" ]]; then
+    read_tty -r -p "Название ноды (AGENT_NAME): " AGENT_NAME
+fi
 
 if [[ -z "${TOKEN// }" ]]; then
     echo "Ошибка: ключ не может быть пустым." >&2
