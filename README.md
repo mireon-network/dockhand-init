@@ -18,12 +18,20 @@ curl -fsSL https://raw.githubusercontent.com/mireon-network/dockhand-init/main/i
 
 Скрипт запросит **TOKEN** и **AGENT_NAME** с терминала, создаст `/opt/dockhand/docker-compose.yml` и поднимет контейнер `hawser`.
 
-Без интерактива (CI, нет TTY):
+Без интерактива — переменные нужно передать **процессу bash**, не `curl`:
 
 ```bash
-TOKEN='ваш-ключ' AGENT_NAME='имя-ноды' \
-  curl -fsSL https://raw.githubusercontent.com/mireon-network/dockhand-init/main/install-dockhand.sh | sudo -E bash
+curl -fsSL https://raw.githubusercontent.com/mireon-network/dockhand-init/main/install-dockhand.sh \
+  | sudo -E env TOKEN='ваш-ключ' AGENT_NAME='имя-ноды' bash
 ```
+
+Или одной строкой (удобно для `root`):
+
+```bash
+sudo TOKEN='ваш-ключ' AGENT_NAME='имя-ноды' bash -c "$(curl -fsSL https://raw.githubusercontent.com/mireon-network/dockhand-init/main/install-dockhand.sh)"
+```
+
+В имени ноды нельзя использовать пробелы и символы `/ \ " '` (скобки `[]` допустимы).
 
 Проверка:
 

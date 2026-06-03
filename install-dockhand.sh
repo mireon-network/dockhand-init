@@ -5,14 +5,22 @@ set -euo pipefail
 INSTALL_DIR="/opt/dockhand"
 COMPOSE_FILE="${INSTALL_DIR}/docker-compose.yml"
 
+INSTALL_URL="https://raw.githubusercontent.com/mireon-network/dockhand-init/main/install-dockhand.sh"
+
 # При curl … | bash stdin — это скрипт, не терминал; ввод с /dev/tty
 read_tty() {
     if [[ ! -r /dev/tty ]]; then
-        echo "Ошибка: нет интерактивного TTY. Задайте TOKEN и AGENT_NAME в окружении:" >&2
-        echo "  TOKEN=… AGENT_NAME=… curl -fsSL …/install-dockhand.sh | sudo -E bash" >&2
+        echo "Ошибка: нет интерактивного TTY." >&2
+        hint_env_vars
         exit 1
     fi
     read "$@" </dev/tty
+}
+
+hint_env_vars() {
+    echo "Переменные перед curl не попадают в bash по pipe. Используйте:" >&2
+    echo "  curl -fsSL ${INSTALL_URL} | sudo -E env TOKEN='…' AGENT_NAME='…' bash" >&2
+    echo "  sudo TOKEN='…' AGENT_NAME='…' bash -c \"\$(curl -fsSL ${INSTALL_URL})\"" >&2
 }
 
 if [[ "$(id -u)" -ne 0 ]]; then
@@ -37,6 +45,10 @@ if [[ -z "${TOKEN:-}" ]]; then
 fi
 if [[ -z "${AGENT_NAME:-}" ]]; then
     read_tty -r -p "Название ноды (AGENT_NAME): " AGENT_NAME
+fi
+
+if [[ ! -t 0 ]] && [[ -z "${TOKEN// }" || -z "${AGENT_NAME// }" ]]; then
+    hint_env_vars
 fi
 
 if [[ -z "${TOKEN// }" ]]; then
